@@ -1,0 +1,105 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{{ admin_home_label }}</a>
+  › <a href="{% url 'admin:store_user_changelist' %}">{{ users_label }}</a>
+  › {{ review_title }}
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main" class="seller-review">
+  <h1>{{ review_title }}</h1>
+  <div class="seller-review-counts">
+    <a href="#approved-sellers"><strong>{{ approved_count }}</strong>{{ approved_heading }}</a>
+    <a href="#pending-sellers"><strong>{{ pending_count }}</strong>{{ pending_heading }}</a>
+    <a href="#rejected-sellers"><strong>{{ rejected_count }}</strong>{{ rejected_heading }}</a>
+  </div>
+
+  <section id="approved-sellers" class="seller-review-section">
+    <h2>{{ approved_heading }} <span class="seller-review-badge">{{ approved_count }}</span></h2>
+    <div class="results">
+      <table>
+        <thead>
+          <tr><th>{{ seller_label }}</th><th>{{ payout_label }}</th><th>{{ status_label }}</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for seller in approved_sellers %}
+            <tr>
+              <th><a href="{% url 'admin:store_user_change' seller.pk %}">{{ seller.get_username }}</a></th>
+              <td>
+                {% if seller.seller_profile.card_last_four %}<div>•••• {{ seller.seller_profile.card_last_four }}</div>{% endif %}
+                {% if seller.seller_profile.wallet_address %}<div>{{ seller.seller_profile.wallet_address }}</div>{% endif %}
+                {% if not seller.seller_profile.is_complete %}—{% endif %}
+              </td>
+              <td><span class="seller-review-status approved">{{ approved_label }}</span></td>
+              <td class="seller-review-actions">
+                {% include "admin/store/user/_seller_review_actions.html" %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{{ no_sellers_label }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pending-sellers" class="seller-review-section">
+    <h2>{{ pending_heading }} <span class="seller-review-badge">{{ pending_count }}</span></h2>
+    <div class="results">
+      <table>
+        <thead>
+          <tr><th>{{ seller_label }}</th><th>{{ payout_label }}</th><th>{{ status_label }}</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for seller in pending_sellers %}
+            <tr>
+              <th><a href="{% url 'admin:store_user_change' seller.pk %}">{{ seller.get_username }}</a></th>
+              <td>
+                {% if seller.seller_profile.card_last_four %}<div>•••• {{ seller.seller_profile.card_last_four }}</div>{% endif %}
+                {% if seller.seller_profile.wallet_address %}<div>{{ seller.seller_profile.wallet_address }}</div>{% endif %}
+                {% if not seller.seller_profile.is_complete %}—{% endif %}
+              </td>
+              <td><span class="seller-review-status pending">{{ pending_label }}</span></td>
+              <td class="seller-review-actions">
+                {% include "admin/store/user/_seller_review_actions.html" %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{{ no_sellers_label }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rejected-sellers" class="seller-review-section">
+    <h2>{{ rejected_heading }} <span class="seller-review-badge">{{ rejected_count }}</span></h2>
+    <div class="results">
+      <table>
+        <thead>
+          <tr><th>{{ seller_label }}</th><th>{{ payout_label }}</th><th>{{ status_label }}</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for seller in rejected_sellers %}
+            <tr>
+              <th><a href="{% url 'admin:store_user_change' seller.pk %}">{{ seller.get_username }}</a></th>
+              <td>
+                {% if seller.seller_profile.card_last_four %}<div>•••• {{ seller.seller_profile.card_last_four }}</div>{% endif %}
+                {% if seller.seller_profile.wallet_address %}<div>{{ seller.seller_profile.wallet_address }}</div>{% endif %}
+                {% if not seller.seller_profile.is_complete %}—{% endif %}
+              </td>
+              <td><span class="seller-review-status rejected">{{ rejected_label }}</span></td>
+              <td class="seller-review-actions">
+                {% include "admin/store/user/_seller_review_actions.html" %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{{ no_sellers_label }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<form method="post" class="seller-review-action">
+  {% csrf_token %}
+  <input type="hidden" name="user_id" value="{{ seller.pk }}">
+  <button class="button seller-review-approve" type="submit" name="action" value="approve">{{ approve_label }}</button>
+</form>
+<form method="post" class="seller-review-action">
+  {% csrf_token %}
+  <input type="hidden" name="user_id" value="{{ seller.pk }}">
+  <button class="button seller-review-reject" type="submit" name="action" value="reject">{{ reject_label }}</button>
+</form>
+<form method="post" class="seller-review-action">
+  {% csrf_token %}
+  <input type="hidden" name="user_id" value="{{ seller.pk }}">
+  <button class="button seller-review-pending" type="submit" name="action" value="pending">{{ keep_pending_label }}</button>
+</form>

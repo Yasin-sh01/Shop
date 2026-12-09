@@ -1,0 +1,14 @@
+{% load product_localization %}
+<article class="product-card">
+  <a class="product-image" href="{{ item.get_absolute_url }}">
+    {% if item.image_file %}<img src="{{ item.image_file.url }}" alt="{{ item|product_name:site_language }}" loading="lazy"{% if item.seller.username == "demo_seller" %} data-demo-product="{{ item.name|slugify }}"{% endif %}>{% elif item.image %}<img src="{{ item.image }}" alt="{{ item|product_name:site_language }}" loading="lazy"{% if item.seller.username == "demo_seller" %} data-demo-product="{{ item.name|slugify }}"{% endif %}>{% else %}<div class="image-placeholder">m.</div>{% endif %}
+    {% if item.discount_percent %}<span class="discount-badge">−{{ item.discount_percent }}%</span>{% endif %}
+    <span class="quick-view" data-i18n="view_details">View details ↗</span>
+  </a>
+  <div class="product-meta"><span class="product-category" data-category-slug="{{ item.category.slug }}">{{ item.category.name }}</span></div>
+  <a href="{{ item.get_absolute_url }}" class="product-name"{% if item.seller.username == "demo_seller" %} data-demo-product="{{ item.name|slugify }}"{% endif %}>{{ item|product_name:site_language }}</a>
+  <div class="price-row"><span class="price">${{ item.current_price|floatformat:"2u" }}</span>{% if item.discount_percent %}<del>${{ item.price|floatformat:"2u" }}</del>{% endif %}
+    {% if currency_conversion_available and currency_code != "USD" %}<span class="local-price" data-usd="{{ item.current_price|floatformat:"2u" }}">≈ <b>{{ currency_symbol }}</b><b class="converted-price"></b> <b class="currency-code">{{ currency_display_code }}</b></span>{% endif %}
+  </div>
+  <form method="post" action="{% url 'add_to_cart' item.pk %}" class="quick-add">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit">＋ <span data-i18n="add_to_bag">Add to bag</span></button></form>
+</article>

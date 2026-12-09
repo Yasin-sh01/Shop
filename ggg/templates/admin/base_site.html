@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | {% if site_language == "fa" %}مدیریت مورو{% elif site_language == "de" %}Morrow-Verwaltung{% elif site_language == "ja" %}Morrow 管理{% elif site_language == "zh-hans" %}Morrow 管理后台{% elif site_language == "fr" %}Administration Morrow{% elif site_language == "ru" %}Управление Morrow{% else %}Morrow Admin{% endif %}{% endblock %}
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">morrow <span>{% if site_language == "fa" %}مدیریت{% elif site_language == "de" %}Verwaltung{% elif site_language == "ja" %}管理{% elif site_language == "zh-hans" %}管理{% elif site_language == "fr" %}administration{% elif site_language == "ru" %}администрирование{% else %}studio{% endif %}</span></a></h1>
+<form class="admin-language" action="{% url 'set_language' %}" method="post">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.path }}">
+  <select name="language" aria-label="{% if site_language == "fa" %}زبان مدیریت{% elif site_language == "de" %}Sprache der Verwaltung{% elif site_language == "ja" %}管理画面の言語{% elif site_language == "zh-hans" %}管理界面语言{% elif site_language == "fr" %}Langue de l’administration{% elif site_language == "ru" %}Язык панели управления{% else %}Admin language{% endif %}" onchange="this.form.submit()">
+    <option value="en" {% if site_language == "en" %}selected{% endif %}>English</option><option value="fa" {% if site_language == "fa" %}selected{% endif %}>فارسی</option><option value="de" {% if site_language == "de" %}selected{% endif %}>Deutsch</option>
+    <option value="ja" {% if site_language == "ja" %}selected{% endif %}>日本語</option><option value="zh-hans" {% if site_language == "zh-hans" %}selected{% endif %}>中文</option><option value="fr" {% if site_language == "fr" %}selected{% endif %}>Français</option><option value="ru" {% if site_language == "ru" %}selected{% endif %}>Русский</option>
+  </select>
+</form>
+{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="{% static 'css/admin.css' %}?v=8">{% endblock %}

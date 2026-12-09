@@ -1,0 +1,49 @@
+{% extends "store/base.html" %}
+{% block title_key %}title_signup{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-aside">
+    <span class="eyebrow" data-i18n="join_heading">CREATE AN ACCOUNT</span>
+    <h1 data-i18n="signup_title">Make a little<br><em>room for good.</em></h1>
+    <p data-i18n="signup_copy">Shop independent stores, or apply to open your own.</p>
+  </div>
+  <div class="auth-panel">
+    <span class="eyebrow" data-i18n="join_community">JOIN MORROW</span>
+    <h2 data-i18n="create_account">Create an account</h2>
+    <p class="form-subtitle" data-i18n="signup_prompt">A few details and you're ready to go.</p>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "payout_method" %}
+          <fieldset class="seller-onboarding" data-seller-onboarding hidden>
+            <legend data-i18n="payout_setup">Seller payout details</legend>
+            <p class="payout-security-note" data-i18n="payout_card_privacy">For this demo, only the card's last four digits are stored. No payment or transfer is made.</p>
+            <label>
+              <span data-i18n="field_payout_method">Payout method</span>{{ field }}
+              {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+            </label>
+        {% elif field.name == "card_last_four" %}
+            <label data-payout-destination="bank_card" hidden>
+              <span data-i18n="field_card_last_four">Last four digits of card</span>{{ field }}
+              {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+            </label>
+        {% elif field.name == "wallet_address" %}
+            <label data-payout-destination="wallet" hidden>
+              <span data-i18n="field_wallet_address">Public wallet address</span>{{ field }}
+              {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+            </label>
+          </fieldset>
+        {% else %}
+          <label>
+            <span data-i18n="field_{{ field.name }}">{{ field.label }}</span>{{ field }}
+            {% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}
+            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+          </label>
+        {% endif %}
+      {% endfor %}
+      <button class="button button-dark full-button" type="submit"><span data-i18n="create_account">Create account</span> <span>↗</span></button>
+    </form>
+    <p class="auth-switch"><span data-i18n="already_member">Already have an account?</span> <a href="{% url 'login' %}" data-i18n="sign_in">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

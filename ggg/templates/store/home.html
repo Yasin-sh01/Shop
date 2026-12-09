@@ -1,0 +1,58 @@
+{% extends "store/base.html" %}
+{% load product_localization %}
+{% block content %}
+<section class="editorial-hero">
+  <div class="editorial-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero_eyebrow">INDEPENDENT SHOPS, THOUGHTFULLY FOUND</span></span>
+    <h1 data-i18n="hero_title">Objects for the<br><em>way you live.</em></h1>
+    <p data-i18n="hero_intro">A considered collection from independent sellers. Useful pieces, made with care, chosen to stay with you.</p>
+    <div class="hero-buttons">
+      <a class="button button-primary" href="{% url 'products' %}"><span data-i18n="explore_collection">Explore the collection</span><span class="button-arrow">↗</span></a>
+      <a class="editorial-story-link" href="{% url 'about' %}" data-i18n="our_story">Our story <span>↗</span></a>
+    </div>
+    <div class="hero-proof"><span data-i18n="independent_makers">Independent makers</span><i></i><span data-i18n="clear_usd_pricing">Clear USD pricing</span></div>
+  </div>
+
+  <div class="editorial-media">
+    <span class="editorial-color-tab" aria-hidden="true"></span>
+    {% if showcase_product %}
+      {% with showcase=showcase_product %}
+      <a class="editorial-product" href="{{ showcase.get_absolute_url }}">
+        <div class="editorial-photo">
+          {% if showcase.image_file %}<img src="{{ showcase.image_file.url }}" alt="{{ showcase|product_name:site_language }}"{% if showcase.seller.username == "demo_seller" %} data-demo-product="{{ showcase.name|slugify }}"{% endif %} fetchpriority="high">{% elif showcase.image %}<img src="{{ showcase.image }}" alt="{{ showcase|product_name:site_language }}"{% if showcase.seller.username == "demo_seller" %} data-demo-product="{{ showcase.name|slugify }}"{% endif %} fetchpriority="high">{% else %}<div class="image-placeholder">m.</div>{% endif %}
+          {% if showcase.discount_percent %}<span class="editorial-discount">−{{ showcase.discount_percent }}%</span>{% endif %}
+          <span class="editorial-photo-index">M / 01</span>
+        </div>
+        <div class="editorial-caption">
+          <div class="editorial-product-heading">
+            <span class="product-category" data-category-slug="{{ showcase.category.slug }}">{{ showcase.category.name }}</span>
+            <h2{% if showcase.seller.username == "demo_seller" %} data-demo-product="{{ showcase.name|slugify }}"{% endif %}>{{ showcase|product_name:site_language }}</h2>
+          </div>
+          <div class="price-row editorial-price"><span class="price">${{ showcase.current_price|floatformat:"2u" }}</span>{% if showcase.discount_percent %}<del>${{ showcase.price|floatformat:"2u" }}</del>{% endif %}{% if currency_conversion_available and currency_code != "USD" %}<span class="local-price" data-usd="{{ showcase.current_price|floatformat:"2u" }}">≈ <b>{{ currency_symbol }}</b><b class="converted-price"></b> <b class="currency-code">{{ currency_display_code }}</b></span>{% endif %}<span class="editorial-product-arrow">↗</span></div>
+        </div>
+      </a>
+      {% endwith %}
+    {% else %}
+      <div class="editorial-product editorial-product-empty"><span class="hero-empty-mark">m.</span></div>
+    {% endif %}
+    <span class="editorial-media-note" data-i18n="hero_caption">Small makers, useful things.</span>
+  </div>
+</section>
+
+<section class="section category-section reveal">
+  <div class="section-heading"><div><span class="eyebrow" data-i18n="browse_by_category">BROWSE BY CATEGORY</span><h2 data-i18n="find_your_category">Find your corner.</h2></div><a class="text-link" href="{% url 'products' %}"><span data-i18n="all_categories">All categories</span> <b>↗</b></a></div>
+  <div class="category-grid reveal-stagger">{% for category in categories %}<a class="category-tile" href="{% url 'products' %}?category={{ category.slug }}"><span class="category-icon">{{ category.icon }}</span><span data-category-slug="{{ category.slug }}">{{ category.name }}</span><b>↗</b></a>{% empty %}<a class="category-tile" href="{% url 'products' %}"><span class="category-icon">⌁</span><span data-i18n="all_products">Explore all products</span><b>↗</b></a>{% endfor %}</div>
+</section>
+
+{% if featured_products %}<section class="section product-section tinted reveal"><div class="section-heading"><div><span class="eyebrow" data-i18n="price_reduced">PRICE REDUCED</span><h2 data-i18n="considered_finds">Considered finds, for less.</h2></div><a class="text-link" href="{% url 'featured' %}"><span data-i18n="see_all_offers">See all offers</span> <b>↗</b></a></div><div class="product-grid reveal-stagger">{% for item in featured_products %}{% include "store/_product_card.html" with item=item %}{% endfor %}</div></section>{% endif %}
+
+<section class="section product-section reveal">
+  <div class="section-heading"><div><span class="eyebrow" data-i18n="recently_added">RECENTLY ADDED</span><h2 data-i18n="latest_from_shops">Latest from the shops.</h2></div><a class="text-link" href="{% url 'products' %}"><span data-i18n="browse_everything">Browse everything</span> <b>↗</b></a></div>
+  <div class="product-grid reveal-stagger">{% for item in latest_products %}{% include "store/_product_card.html" with item=item %}{% empty %}<div class="empty-state"><span>✦</span><h3 data-i18n="no_products_yet">No products yet.</h3><p data-i18n="be_first_to_list">Be the first to list something in the shop.</p></div>{% endfor %}</div>
+</section>
+
+<section class="maker-banner reveal">
+  <div class="maker-copy"><span class="eyebrow" data-i18n="for_independent_sellers">FOR INDEPENDENT SELLERS</span><h2 data-i18n="open_your_shop">Put your work<br><em>out in the world.</em></h2><p data-i18n="maker_copy">Create a seller account, get verified, and introduce your products to a new audience.</p><a class="button button-light" href="{% url 'signup' %}"><span data-i18n="become_a_seller">Become a seller</span><span class="button-arrow">↗</span></a></div>
+  <div class="maker-art" aria-hidden="true"><span class="maker-monogram">m.</span><span class="maker-edition">01</span></div>
+</section>
+{% endblock %}

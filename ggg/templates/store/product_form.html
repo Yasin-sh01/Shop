@@ -1,0 +1,25 @@
+{% extends "store/base.html" %}
+{% block title_key %}title_new_product{% endblock %}
+{% block content %}
+<section class="form-page">
+  <div class="form-page-heading">
+    <span class="eyebrow" data-i18n="seller_workspace">SELLER WORKSPACE</span>
+    <h1 data-i18n="{% if editing_product %}edit_product_title{% else %}list_product_title{% endif %}">{% if editing_product %}Edit your product{% else %}Add a product to<br><em>your shop.</em>{% endif %}</h1>
+    <p data-i18n="listing_intro">Tell shoppers what makes it useful, distinctive, or well made.</p>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="listing-form">
+    {% csrf_token %}
+    {% for field in form %}
+      <label>
+        <span data-i18n="field_{{ field.name }}">{{ field.label }}</span>{{ field }}
+        {% if field.help_text %}<small data-i18n="help_{{ field.name }}">{{ field.help_text }}</small>{% endif %}
+        {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+      </label>
+    {% endfor %}
+    <p class="listing-note" data-i18n="listing_note">Enter your product details in any language. Shoppers see an automatic translation when available.</p>
+    <button class="button button-dark" type="submit">
+      <span data-i18n="{% if editing_product %}save_changes{% else %}publish_product{% endif %}">{% if editing_product %}Save changes{% else %}Publish product{% endif %}</span> <span>↗</span>
+    </button>
+  </form>
+</section>
+{% endblock %}

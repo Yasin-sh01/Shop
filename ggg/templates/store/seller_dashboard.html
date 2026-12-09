@@ -1,0 +1,108 @@
+{% extends "store/base.html" %}
+{% load product_localization %}
+{% block title_key %}title_seller_dashboard{% endblock %}
+{% block content %}
+<section class="seller-dashboard">
+  <header class="seller-dashboard-heading">
+    <div>
+      <span class="eyebrow" data-i18n="seller_workspace">SELLER WORKSPACE</span>
+      <h1 data-i18n="seller_dashboard">Seller dashboard</h1>
+      <p data-i18n="seller_dashboard_intro">Manage your listings and payout details from your shop.</p>
+    </div>
+    {% if user.can_sell %}
+      <span class="seller-status seller-status-verified" data-i18n="seller_verified_label">Verified seller</span>
+    {% elif user.seller_status == "rejected" %}
+      <span class="seller-status seller-status-pending" data-i18n="seller_rejected_label">Application declined</span>
+    {% elif user.seller_verified %}
+      <span class="seller-status seller-status-pending" data-i18n="seller_payout_incomplete">Payout details incomplete</span>
+    {% else %}
+      <span class="seller-status seller-status-pending" data-i18n="seller_pending_label">Verification pending</span>
+    {% endif %}
+  </header>
+
+  {% if not user.can_sell %}
+    {% if user.seller_status == "rejected" %}
+      <p class="seller-notice" data-i18n="seller_rejected">Your seller application was declined. Update your payout details to return to the review queue.</p>
+    {% elif user.seller_verified %}
+      <p class="seller-notice" data-i18n="seller_payout_incomplete_help">Complete your payout details before you can list products.</p>
+    {% else %}
+    <p class="seller-notice" data-i18n="seller_pending">Your seller account is awaiting admin verification before you can list products.</p>
+    {% endif %}
+  {% else %}
+    <a class="button button-dark seller-add-product" href="{% url 'upload_product' %}">
+      <span data-i18n="list_product_title">Add a product to your shop</span> <span>↗</span>
+    </a>
+  {% endif %}
+
+  <div class="seller-dashboard-grid">
+    <section class="seller-panel">
+      <div class="seller-panel-heading">
+        <div>
+          <span class="eyebrow" data-i18n="seller_profile">SELLER PROFILE</span>
+          <h2 data-i18n="seller_payout">Payout details</h2>
+        </div>
+      </div>
+      <p class="payout-security-note" data-i18n="payout_card_privacy">For this demo, only the card's last four digits are stored. No payment or transfer is made.</p>
+      <form method="post" action="{% url 'update_seller_payout' %}" class="listing-form seller-payout-form">
+        {% csrf_token %}
+        {% for field in payout_form %}
+          <label data-payout-field="{{ field.name }}" {% if field.name == "card_last_four" %}data-payout-destination="bank_card" hidden{% elif field.name == "wallet_address" %}data-payout-destination="wallet" hidden{% endif %}>
+            <span data-i18n="field_{{ field.name }}">{{ field.label }}</span>
+            {{ field }}
+            {% if field.help_text %}<small class="help-text" data-i18n="help_{{ field.name }}">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+          </label>
+        {% endfor %}
+        <button class="button button-dark" type="submit"><span data-i18n="save_payout_details">Save payout details</span> <span>↗</span></button>
+      </form>
+    </section>
+
+    <section class="seller-panel seller-listings">
+      <div class="seller-panel-heading">
+        <div>
+          <span class="eyebrow" data-i18n="seller_products">YOUR SHOP</span>
+          <h2 data-i18n="seller_products_title">Your products</h2>
+        </div>
+        <span>{{ seller_products|length }}</span>
+      </div>
+      {% for product in seller_products %}
+        <article class="seller-listing">
+          <div>
+            <h3>{{ product|product_name:site_language }}</h3>
+            <span class="product-category" data-category-slug="{{ product.category.slug }}">{{ product.category.name }}</span>
+          </div>
+          <span class="seller-listing-price">${{ product.current_price|floatformat:"2u" }}</span>
+          <span class="seller-listing-status" data-i18n="{% if product.is_active %}listing_active{% else %}listing_paused{% endif %}">{% if product.is_active %}Active{% else %}Paused{% endif %}</span>
+          <div class="seller-listing-actions">
+            {% if user.can_sell %}<a class="text-link" href="{% url 'edit_product' product.pk %}" data-i18n="edit_product">Edit</a>{% endif %}
+            <a class="text-link seller-delete-link" href="{% url 'delete_product' product.pk %}" data-i18n="delete_product">Delete</a>
+          </div>
+        </article>
+      {% empty %}
+        <p class="seller-empty" data-i18n="no_listings">You haven't listed any products yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <section class="seller-panel seller-orders">
+    <div class="seller-panel-heading">
+      <div>
+        <span class="eyebrow" data-i18n="recent_activity">RECENT ACTIVITY</span>
+        <h2 data-i18n="seller_orders">Orders for your products</h2>
+      </div>
+    </div>
+    <p class="payout-security-note" data-i18n="simulated_seller_orders">These are demo order records only. No funds have been collected or transferred.</p>
+    {% for row in seller_orders %}
+      <article class="seller-order">
+        <span>#{{ row.order_id }}</span>
+        <span>{{ row.product|product_name:site_language }}</span>
+        <span>{{ row.quantity }} × ${{ row.unit_price|floatformat:"2u" }}</span>
+        <span>{{ row.order.created_at|date:"Y-m-d" }}</span>
+        <span data-i18n="simulated_payment">Simulated payment only</span>
+      </article>
+    {% empty %}
+      <p class="seller-empty" data-i18n="no_orders">No orders for your products yet.</p>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

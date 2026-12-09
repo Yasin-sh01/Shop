@@ -1,0 +1,50 @@
+{% load static l10n %}
+<!doctype html>
+<html lang="{{ site_language }}" {% if site_language == "fa" %}dir="rtl"{% else %}dir="ltr"{% endif %}>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Morrow — independent shops, considered finds.">
+  <title data-page-title="{% block title_key %}site_title{% endblock %}">Morrow — independent shops, considered finds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=12">
+  <script>document.documentElement.dataset.theme=localStorage.getItem('morrow-theme')||'light';</script>
+</head>
+<body>
+<div class="announcement"><div class="announcement-track"><span data-i18n="announcement">Independent shops. Things worth keeping.</span><span aria-hidden="true" data-i18n="announcement">Independent shops. Things worth keeping.</span></div></div>
+<header class="site-header">
+  <a class="brand" href="{% url 'home' %}">morrow<span>.</span></a>
+  <form class="search" action="{% url 'products' %}" method="get"><span>⌕</span><input name="q" value="{{ request.GET.q }}" placeholder="Search the collection" aria-label="Search products" data-i18n-placeholder="search_placeholder" data-i18n-aria="search_products"><kbd>↵</kbd></form>
+  <nav class="header-actions">
+    <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode" data-i18n-aria="toggle_theme">◐</button>
+    <form class="language-form" action="{% url 'set_language' %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+      <select name="language" aria-label="Choose language" data-i18n-aria="choose_language" onchange="this.form.submit()">
+        <option value="en" {% if site_language == "en" %}selected{% endif %}>EN</option><option value="fa" {% if site_language == "fa" %}selected{% endif %}>FA</option>
+        <option value="de" {% if site_language == "de" %}selected{% endif %}>DE</option><option value="ja" {% if site_language == "ja" %}selected{% endif %}>JA</option>
+        <option value="zh-hans" {% if site_language == "zh-hans" %}selected{% endif %}>中文</option><option value="fr" {% if site_language == "fr" %}selected{% endif %}>FR</option>
+        <option value="ru" {% if site_language == "ru" %}selected{% endif %}>RU</option>
+      </select>
+    </form>
+    <a class="icon-button cart-link" href="{% url 'cart' %}" aria-label="Shopping bag" data-i18n-aria="shopping_bag">♧<span class="cart-label" data-i18n="bag">Bag</span></a>
+    {% if user.is_authenticated %}<a class="account-link" href="{% if user.role == 'seller' %}{% url 'seller_dashboard' %}{% else %}{% url 'home' %}{% endif %}">{{ user.username }}</a><form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button class="text-button" type="submit" data-i18n="signout">Sign out</button></form>
+    {% else %}<a class="account-link" href="{% url 'login' %}" data-i18n="sign_in">Sign in</a>{% endif %}
+  </nav>
+</header>
+<div class="nav-wrap"><nav class="main-nav">
+  <a href="{% url 'products' %}" data-i18n="all_products">All products</a>
+  {% for category in nav_categories %}<a href="{% url 'products' %}?category={{ category.slug }}" data-category-slug="{{ category.slug }}">{{ category.name }}</a>{% endfor %}
+  <a href="{% url 'featured' %}" data-i18n="offers">Offers</a><a href="{% url 'about' %}" data-i18n="our_story">Our story</a>
+  {% if user.role == 'seller' %}<a class="sell-nav" href="{% url 'seller_dashboard' %}" data-i18n="seller_dashboard">Seller dashboard</a>{% endif %}
+</nav></div>
+<main>
+  {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}" data-message="{% if 'verified sellers only' in message %}verified_seller_only{% elif 'awaiting admin verification' in message %}seller_pending{% elif 'removed from the shop' in message %}product_removed{% elif 'Added to your cart' in message %}added_to_cart{% elif 'stock limit' in message %}stock_limit{% elif 'Your product has been published' in message %}product_published{% elif 'Your cart is empty' in message %}empty_cart_error{% elif 'enough stock' in message %}stock_changed{% endif %}">{{ message }}<button type="button" aria-label="Dismiss" data-i18n-aria="dismiss" onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+  {% if product_translation_unavailable %}<div class="messages"><div class="message warning" data-i18n="product_translation_unavailable">Automatic translation is unavailable; product text is shown in its original language.</div></div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="footer-top"><a class="brand brand-light" href="{% url 'home' %}">morrow<span>.</span></a><p data-i18n="footer_tagline">Independent shops. Things worth keeping.</p><div class="social-links"><a href="https://instagram.com/" target="_blank" rel="noreferrer" data-i18n="instagram">Instagram ↗</a><a href="https://t.me/" target="_blank" rel="noreferrer" data-i18n="telegram">Telegram ↗</a><a href="mailto:hello@morrow.market" data-i18n="email">Email ↗</a></div></div>
+  <div class="footer-bottom"><span data-i18n="copyright">© 2026 Morrow Marketplace</span><span class="currency-disclaimer"><span data-i18n="{{ currency_rate_note_key }}">Gemini provides approximate local currency conversions.</span>{% if currency_rates_updated_at %} <span data-i18n="rate_date">Rates retrieved:</span> <time datetime="{{ currency_rates_updated_at|date:'c' }}">{{ currency_rates_updated_at|date:"Y-m-d H:i" }}</time>{% if currency_rate_source_url %} · <a href="{{ currency_rate_source_url }}" target="_blank" rel="noreferrer" data-i18n="exchange_rate_source">Rate source</a>{% endif %}{% endif %}</span><a href="/admin/" data-i18n="admin">Admin</a></div>
+</footer>
+<script>window.MORROW_CURRENCY={code:"{{ currency_code|escapejs }}",displayCode:"{{ currency_display_code|escapejs }}",rate:{{ currency_rate|unlocalize }},symbol:"{{ currency_symbol|escapejs }}",locale:"{{ site_locale|escapejs }}",rateStatus:"{{ currency_rate_status|escapejs }}"};</script>
+<script src="{% static 'js/site.js' %}?v=15" defer></script>
+</body></html>
