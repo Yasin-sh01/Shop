@@ -20,7 +20,7 @@ if local_env_file.is_file():
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-this-before-deployment")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = [
-    'packages-ai-3.onrender.com',
+    'shop-2-neoo.onrender.com',
     'localhost',
     '127.0.0.1',
 ]
