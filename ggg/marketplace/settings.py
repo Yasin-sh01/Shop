@@ -114,5 +114,5 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://packages-ai-3.onrender.com',
+    'https://shop-2-neoo.onrender.com',
 ]
